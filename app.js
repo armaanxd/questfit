@@ -122,7 +122,7 @@ function renderLogin() {
         <label>Adventurer email<input name="email" type="email" required placeholder="you@example.com" autocomplete="email" /></label>
         <label>Passphrase<input name="password" type="password" required minlength="4" placeholder="Your local passphrase" autocomplete="current-password" /></label>
         <button class="primary-button wide" type="submit">Continue campaign <span>→</span></button>
-        <p class="fine-print">Local prototype: this gate keeps your campaign on this browser. No account is sent to a server.</p>
+        <p class="fine-print">Your campaign is saved on this phone. No account is sent to a server.</p>
         <button class="text-button login-create" type="button" data-action="create-account">New here? Create a campaign</button>
       </form>
     </section>
@@ -395,7 +395,7 @@ function renderOnboarding() {
           </div>
         </fieldset>
         <button class="primary-button wide" type="submit">Enter the world <span>→</span></button>
-        <p class="fine-print">This prototype stores data only in this browser. Penalties are virtual and can be changed anytime.</p>
+        <p class="fine-print">Your campaign is saved only on this phone. Penalties are virtual and can be changed anytime.</p>
       </form>
     </section>
   `;
@@ -730,7 +730,8 @@ async function connectHealth() {
 
 function render() {
   clearInterval(tickTimer);
-  if (!state || !sessionActive) return renderLogin();
+  if (!state) return renderOnboarding(); // new players start at sign-up, not login
+  if (!sessionActive) return renderLogin();
   const previousDay = state.day;
   state = rollDay();
   if (state.day !== previousDay) saveState();
