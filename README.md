@@ -5,7 +5,7 @@
   <a href="https://questfit-evj.pages.dev"><img src="https://img.shields.io/badge/WEBSITE-6c9cff?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
   <a href="https://questfit-evj.pages.dev/privacy"><img src="https://img.shields.io/badge/PRIVACY-ff6f9e?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy policy"></a>
   <br><br>
-  <img src="https://img.shields.io/badge/version-1.0.1-101323?style=flat-square" alt="Version 1.0.1">
+  <img src="https://img.shields.io/badge/version-1.0.2-101323?style=flat-square" alt="Version 1.0.2">
   <img src="https://img.shields.io/badge/Android_9+-101323?style=flat-square&logo=android&logoColor=6ad4d1" alt="Android 9 or newer">
   <img src="https://img.shields.io/badge/free-101323?style=flat-square" alt="Free">
 </div>
