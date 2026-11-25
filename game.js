@@ -304,6 +304,12 @@ export function addProof(state, questId, proof, now = Date.now()) {
   updateQuestStats(state, quest);
   if (quest.progress >= quest.target) return completeQuest(state, quest);
   state.notice = `${quest.title}: ${formatValue(quest.progress)} / ${formatValue(quest.target)} ${quest.unit}.`;
+  // Hand-logged steps only count above the synced total (see counted() in verify.js), so say why the bar didn't move.
+  const synced = quest.proofs.filter((p) => p.source === "health-steps").reduce((s, p) => s + p.amount, 0);
+  const logged = quest.proofs.filter((p) => p.source === "manual").reduce((s, p) => s + p.amount, 0);
+  if (proof.source === "manual" && quest.unit === "steps" && logged <= synced) {
+    state.notice = `Health Connect already counted ${formatValue(synced)} steps today. Hand-logged steps only count above that; you've logged ${formatValue(logged)} so far.`;
+  }
   return { changed: true, quest };
 }
 

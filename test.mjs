@@ -196,6 +196,17 @@ const march = wb.quests.find((q) => q.unit === "steps");
 logProgress(wb, march.id, 6000, at(12));
 assert.equal(march.status, "completed");
 assert.equal(wb.player.xp, 25);
+// Hand-logged steps that don't pass the synced count say why instead of silently not moving the bar.
+const hs = fresh("warrior");
+const hsMarch = hs.quests.find((q) => q.unit === "steps");
+addProof(hs, hsMarch.id, { id: "health-steps-2026-10-20", source: "health-steps", amount: 3000, startedAt: iso(at(0)), endedAt: iso(at(9)), meta: {} }, at(9));
+logProgress(hs, hsMarch.id, 1000, at(12));
+assert.equal(hsMarch.progress, 3000);
+assert.match(hs.notice, /Health Connect already counted 3,000 steps/);
+assert.match(hs.notice, /1,000/);
+logProgress(hs, hsMarch.id, 2500, at(12, 1));
+assert.equal(hsMarch.progress, 3500);
+assert.doesNotMatch(hs.notice, /already counted/);
 startSession(wb, wMain.id, at(10));
 assert.equal(startSession(wb, march.id, at(10, 1)).changed, false);
 pauseSession(wb, at(10, 10));
