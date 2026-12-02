@@ -17,9 +17,11 @@ import {
   STAT_KEYS,
   todayKey,
   useDayPass,
+  restDayPrice,
+  FREE_DAY_PASSES,
   workoutRotationDay,
   applyHealthReading,
-} from "./game.js?v=8";
+} from "./game.js?v=9";
 import * as health from "./health.js";
 import { jdLine, jdTier } from "./jdvoice.js";
 import { snapshot, play } from "./fx.js";
@@ -525,7 +527,9 @@ function renderDashboard() {
   const classQuest = state.quests.find((quest) => quest.kind === "class");
   const mainQuest = dailyQuests.find((quest) => quest.main);
   const completed = dailyQuests.filter((quest) => quest.status === "completed").length;
-  const canRest = state.player.restDaysUsed < 2 && state.quests.some((quest) => quest.main && quest.status === "active");
+  const restPrice = restDayPrice(state, "rest");
+  const canRest = restPrice !== null && state.player.coins >= restPrice && state.quests.some((quest) => quest.main && quest.status === "active");
+  const restLabel = restPrice === null ? "none left" : restPrice ? `${restPrice} ◈` : `${FREE_DAY_PASSES - state.player.restDaysUsed} left`;
   const canSick = state.player.sickDaysUsed < 2 && state.quests.some((quest) => quest.main && quest.status === "active");
   const recentHistory = state.history.slice(0, 4);
   const story = state.player.completed === 0
@@ -552,7 +556,7 @@ function renderDashboard() {
           <section class="hero-card"><div class="hero-copy"><p class="eyebrow">GATE 01 · THE FIRST SIGNAL</p><h2>${story}</h2><p class="muted">Complete your main quest to protect your streak. Side quests are optional, but they sharpen the build.</p><div class="hero-stats"><span><strong>${formatValue(state.player.xp)}</strong> total XP</span><span><strong>${formatValue(state.player.coins)}</strong> coins</span><span><strong>${state.player.shields}</strong> shield${state.player.shields === 1 ? "" : "s"} · ${state.player.shieldsUsedThisMonth}/4 used</span></div></div><div class="hero-sigil">${iconForClass(state.profile.className)}</div></section>
           <div class="section-heading"><div><p class="eyebrow">TODAY'S PROGRESS</p><h2>Your next move</h2></div><span class="board-count">${completed} / ${dailyQuests.length} complete</span></div>
           ${renderConnectCard()}<div class="dashboard-cards"><section class="panel dashboard-quest-preview"><div class="panel-heading"><div><p class="eyebrow">MAIN QUEST</p><h2>${mainQuest?.title || "No active main quest"}</h2></div><span class="quest-mini-icon">${mainQuest?.icon || "✦"}</span></div><p class="muted">${mainQuest?.description || "Your next board will appear at local midnight."}</p><div class="progress-meta"><span>${mainQuest?.status === "completed" ? "Complete" : `${formatValue(mainQuest?.progress || 0)} / ${formatValue(mainQuest?.target || 0)} ${mainQuest?.unit || ""}`}</span><strong>${mainQuest ? Math.round((mainQuest.progress / mainQuest.target) * 100) : 0}%</strong></div><div class="progress-track"><span style="width: ${mainQuest ? Math.round((mainQuest.progress / mainQuest.target) * 100) : 0}%"></span></div>${renderSyncNow()}<button class="secondary-button wide dashboard-link" data-view="quests">Open quest board <span>→</span></button></section><section class="panel quick-actions"><div class="panel-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h2>Keep the run moving</h2></div><span class="book-icon">⌁</span></div><button class="quick-action" data-view="workouts"><span>♜</span><span><strong>Log a workout</strong><small>Strength, cardio, or mobility</small></span><b>→</b></button><button class="quick-action" data-view="stats"><span>◎</span><span><strong>View stat sheet</strong><small>See how today changed you</small></span><b>→</b></button><button class="quick-action" data-view="quests"><span>✦</span><span><strong>Review all quests</strong><small>Includes your ${prettyClass(state.profile.className)} trial</small></span><b>→</b></button></section></div>
-          <section class="safety-panel"><div><p class="eyebrow">NO PENALTY DAYS</p><h3>Recovery is part of the campaign.</h3><p class="muted">Use a rest or sick day to protect your streak without explaining yourself.</p></div><div class="pass-actions"><button class="secondary-button" data-action="rest" ${canRest ? "" : "disabled"}>Rest day <small>${2 - state.player.restDaysUsed} left</small></button><button class="secondary-button" data-action="sick" ${canSick ? "" : "disabled"}>Sick day <small>${2 - state.player.sickDaysUsed} left</small></button></div></section>
+          <section class="safety-panel"><div><p class="eyebrow">NO PENALTY DAYS</p><h3>Recovery is part of the campaign.</h3><p class="muted">Use a rest or sick day to protect your streak without explaining yourself.</p></div><div class="pass-actions"><button class="secondary-button" data-action="rest" ${canRest ? "" : "disabled"}>Rest day <small>${restLabel}</small></button><button class="secondary-button" data-action="sick" ${canSick ? "" : "disabled"}>Sick day <small>${2 - state.player.sickDaysUsed} left</small></button></div></section>
         </div><div class="page-view ${activeView === "workouts" ? "is-active" : ""}" id="workouts-view">${renderWorkoutsPage()}</div><div class="page-view ${activeView === "quests" ? "is-active" : ""}" id="quests-view">${renderQuestsPage()}</div><div class="page-view ${activeView === "stats" ? "is-active" : ""}" id="stats-view">${renderStatsPage()}</div><div class="page-view ${activeView === "character" ? "is-active" : ""}" id="character-view">${renderCharacterPage()}</div></section>
         <aside class="right-column" id="character">
           ${renderCompanion()}

@@ -114,6 +114,27 @@ resetForNewDay(restState, "2099-03-03");
 assert.equal(restState.player.streak, 1);
 assert.equal(restState.player.shields, 1);
 
+// After the 2 free rest days, up to 2 more can be bought for 200 coins each.
+const buyRest = createState({ penaltyMode: "balanced" });
+buyRest.player.restDaysUsed = 2;
+buyRest.player.coins = 199;
+assert.equal(useDayPass(buyRest, "rest").changed, false); // can't afford
+buyRest.player.coins = 450;
+assert.equal(useDayPass(buyRest, "rest").changed, true);
+assert.equal(buyRest.player.coins, 250);
+assert.equal(buyRest.player.restDaysUsed, 3);
+buyRest.quests.find((q) => q.main).status = "active";
+useDayPass(buyRest, "rest");
+assert.equal(buyRest.player.coins, 50);
+buyRest.quests.find((q) => q.main).status = "active";
+buyRest.player.coins = 1000;
+assert.equal(useDayPass(buyRest, "rest").changed, false); // monthly cap of 4
+assert.equal(buyRest.player.coins, 1000);
+const sickNoBuy = createState();
+sickNoBuy.player.sickDaysUsed = 2;
+sickNoBuy.player.coins = 1000;
+assert.equal(useDayPass(sickNoBuy, "sick").changed, false); // sick days aren't for sale
+
 const backwards = createState({ penaltyMode: "balanced" });
 backwards.day = "2099-03-02";
 backwards.player.streak = 4;

@@ -35,6 +35,9 @@ const MODES = {
   hardcore: { label: "Hardcore", xpDebuff: 50, coinLoss: 0.05, avatar: "injured", streak: "reset" },
 };
 const MAX_MONTHLY_SHIELD_USES = 4;
+export const FREE_DAY_PASSES = 2;
+export const BOUGHT_REST_DAYS = 2; // extra rest days a month, bought with coins
+export const REST_DAY_PRICE = 200;
 const MAX_SESSION_MS = 3 * 60 * 60 * 1000;
 export const STAT_KEYS = ["strength", "cardio", "mobility", "endurance", "discipline", "recovery", "agility", "versatility"];
 const QUEST_STAT_MAP = { strength: "strength", cardio: "cardio", mobility: "mobility", steps: "endurance" };
@@ -405,15 +408,24 @@ function applyMiss(state, title) {
 export function useDayPass(state, kind) {
   const quest = state.quests.find((item) => item.main && item.status === "active");
   const field = kind === "sick" ? "sickDaysUsed" : "restDaysUsed";
-  if (!quest || state.player[field] >= 2) return { changed: false };
+  const price = restDayPrice(state, kind);
+  if (!quest || price === null || state.player.coins < price) return { changed: false };
+  state.player.coins -= price;
   quest.status = kind === "sick" ? "skipped_sick" : "skipped_rest";
   state.player[field] += 1;
   state.player.avatarState = "normal";
   state.player.xpDebuffPct = 0;
   state.player.stats.recovery = Math.min(100, state.player.stats.recovery + 2);
   addHistory(state, { type: kind, title: `${kind} day` });
-  state.notice = `${kind === "sick" ? "Sick" : "Rest"} day used. Streak protected with no penalty.`;
+  state.notice = `${kind === "sick" ? "Sick" : "Rest"} day ${price ? `bought for ${price} coins` : "used"}. Streak protected with no penalty.`;
   return { changed: true, quest };
+}
+
+// Coins the next pass costs: 0 while free ones are left, null when none can be had this month.
+export function restDayPrice(state, kind) {
+  const used = state.player[kind === "sick" ? "sickDaysUsed" : "restDaysUsed"];
+  if (used < FREE_DAY_PASSES) return 0;
+  return kind === "rest" && used < FREE_DAY_PASSES + BOUGHT_REST_DAYS ? REST_DAY_PRICE : null;
 }
 
 export function formatValue(value) {
