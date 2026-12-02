@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Capacitor's SystemBars paints the bar areas with this; dark to match the app. -->
+        <item name="android:windowBackground">#070812</item>
     </style>
 
 

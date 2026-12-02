@@ -508,7 +508,7 @@ function renderConnectCard() {
   const action = !isNative
     ? `<p class="muted">Health Connect verification is in the Android app.</p>`
     : healthAvailable === false
-      ? `<p class="muted">Health Connect isn't available on this device</p><button class="secondary-button" data-action="health-settings">Open Health Connect settings</button>`
+      ? `<p class="muted">This phone needs the free Health Connect app from Google. Install it, then come back here.</p><a class="secondary-button" href="${health.installUrl}">Get Health Connect</a>`
       : `<button class="secondary-button" data-action="connect-health">Connect Health</button>`;
   return `<section class="panel connect-card"><div class="panel-heading"><div><p class="eyebrow">VERIFIED QUESTS</p><h2>Connect Health</h2></div></div><p class="muted">${why}</p>${action}<button class="text-button" data-action="privacy-policy">Privacy policy</button></section>`;
 }
@@ -626,7 +626,6 @@ function bindDashboardEvents() {
       connectHealth();
       return;
     }
-    if (action === "health-settings") health.openSettings().catch(() => {});
     if (action === "privacy-policy") health.showPrivacyPolicy().catch(() => {});
     if (action === "rest") useDayPass(state, "rest");
     if (action === "sick") useDayPass(state, "sick");
@@ -773,7 +772,11 @@ health.isAvailable().then((ok) => {
 if (!isNative && "serviceWorker" in navigator) navigator.serviceWorker.register("./notification-worker.js").catch(() => {});
 
 // Android hardware back: return to Today before leaving the app.
-App.addListener("resume", () => syncHealth());
+App.addListener("resume", () => {
+  syncHealth();
+  // Coming back from installing Health Connect: swap the install link for Connect.
+  if (healthAvailable === false) health.isAvailable().then((ok) => { if (ok) { healthAvailable = true; render(); } });
+});
 // While the app is on screen, pick up steps Samsung Health passes to Health Connect.
 setInterval(() => !document.hidden && syncHealth({ quiet: true }), 60000);
 App.addListener("backButton", () => {

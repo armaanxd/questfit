@@ -53,5 +53,5 @@ export async function readToday(dayStart, now) {
 }
 
 export const showPrivacyPolicy = () => Health.showPrivacyPolicy();
-// Plugin names this openHealthConnectSettings.
-export const openSettings = () => Health.openHealthConnectSettings();
+// Android 9-13 has no built-in Health Connect; Capacitor hands this link to the Play Store app.
+export const installUrl = "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata";

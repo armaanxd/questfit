@@ -1,5 +1,10 @@
 {
   "appId": "com.questfit.app",
   "appName": "QuestFit",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
 }

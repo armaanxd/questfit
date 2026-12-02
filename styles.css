@@ -591,6 +591,7 @@ button:not(:disabled):active, .quick-action:active, .choice-card:active, .mode-o
 .manual-log summary { cursor: pointer; }
 .connect-card { margin-bottom: 18px; }
 .connect-card .secondary-button { margin-right: 10px; }
+.connect-card a.secondary-button { display: inline-flex; align-items: center; text-decoration: none; }
 .sync-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 
 /* Phone polish (2026-11-10): same Shadowbound theme, with readable small text and 44px touch targets. */
